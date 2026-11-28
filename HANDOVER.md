@@ -123,6 +123,16 @@ the top of the page in priority order: overdue bonus, no current deal, free to f
 a bonus still "pending", otherwise "sit tight". The mascot's mood follows the countdown
 (asleep, awake under two weeks, flying when free).
 
+## Credit cards
+
+A deal with `fuel: "Credit card"` is a card sign-up bonus, not an energy plan. `stayMonths` is the
+bonus period, `noReturnMonths` how long before the bank pays a new-customer bonus again, and
+`card: { spend, reward, annualFee }` the monthly spend target and cashback. `cardBonuses()` turns
+that into one `type: "bank"` bonus per month (`id` "m1".."m6", expected a month after each spend
+month ends), keeping statuses on edit. Cards never clash with energy deals, never drive the
+countdown, and get their own face (`cardFace`) with a spend deadline per month. The bank colour
+is `--t-bank`.
+
 ## Screens
 
 - **Overview** (`#overview`): savings totals, a monthly bar chart stacked by bonus type

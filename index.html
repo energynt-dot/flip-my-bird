@@ -14,7 +14,7 @@
 /* Layout: one narrow column, phone-first. The current deal leads, then money owed, then who you can go back to, then history. */
 :root {
   --s-recv: #c23a5f; --s-owed: #e88aa3; --s-plan: #f6cfda;
-  --t-retailer: #c23a5f; --t-econnex: #2a78d6; --t-cashback: #d98a00; --t-other: #8a949b;
+  --t-retailer: #c23a5f; --t-econnex: #2a78d6; --t-cashback: #d98a00; --t-bank: #1baf7a; --t-other: #8a949b;
   --bg: #eef0f1;          /* galah grey, cool */
   --surface: #ffffff;
   --ink: #1f2428;
@@ -32,12 +32,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #15191c; --surface: #1e2428; --ink: #e9ecee; --muted: #9aa4ab; --line: #333b41;
-  --accent: #f07393; --accent-ink: #1b0d12; --accent-soft: #3c2129; --s-recv: #f07393; --s-owed: #a85068; --s-plan: #5a2f3b; --t-retailer: #d95b80; --t-econnex: #3987e5; --t-cashback: #c98500; --t-other: #6b757c;
+  --accent: #f07393; --accent-ink: #1b0d12; --accent-soft: #3c2129; --s-recv: #f07393; --s-owed: #a85068; --s-plan: #5a2f3b; --t-retailer: #d95b80; --t-econnex: #3987e5; --t-cashback: #c98500; --t-bank: #199e70; --t-other: #6b757c;
   --ok: #6fd19c; --ok-soft: #173326; --wait: #f2b95e; --wait-soft: #3a2c14; --stop: #f28b82; --stop-soft: #3d1f1d;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #15191c; --surface: #1e2428; --ink: #e9ecee; --muted: #9aa4ab; --line: #333b41;
-  --accent: #f07393; --accent-ink: #1b0d12; --accent-soft: #3c2129; --s-recv: #f07393; --s-owed: #a85068; --s-plan: #5a2f3b; --t-retailer: #d95b80; --t-econnex: #3987e5; --t-cashback: #c98500; --t-other: #6b757c;
+  --accent: #f07393; --accent-ink: #1b0d12; --accent-soft: #3c2129; --s-recv: #f07393; --s-owed: #a85068; --s-plan: #5a2f3b; --t-retailer: #d95b80; --t-econnex: #3987e5; --t-cashback: #c98500; --t-bank: #199e70; --t-other: #6b757c;
   --ok: #6fd19c; --ok-soft: #173326; --wait: #f2b95e; --wait-soft: #3a2c14; --stop: #f28b82; --stop-soft: #3d1f1d;
   color-scheme: dark; }
 
@@ -236,6 +236,18 @@ textarea.backup { font: 12px var(--mono); min-height: 120px; }
 #about-birds .row:not(.got) .mini { filter: none; opacity: 1; }
 #about-birds .row:not(.got) { color: var(--ink); }
 
+/* Credit cards */
+#now { display: grid; gap: 14px; }
+.cardgoal { font-size: 17px; line-height: 1.4; }
+.cardgoal strong { font-family: var(--display); font-size: 22px; }
+.months { display: flex; gap: 6px; flex-wrap: wrap; }
+.mchip { display: grid; place-items: center; min-width: 44px; padding: 6px 8px; border-radius: 12px; background: var(--bg); color: var(--muted); font: 700 14px/1.1 var(--body); }
+.mchip small { font-weight: 500; font-size: 11px; }
+.mchip.paid { background: var(--t-bank); color: #fff; }
+.mchip.done { background: color-mix(in srgb, var(--t-bank) 35%, var(--surface)); color: var(--ink); }
+.mchip.now { outline: 2px solid var(--t-bank); outline-offset: -2px; color: var(--ink); }
+.mchip.missed { text-decoration: line-through; opacity: .6; }
+
 /* ---- Screen sizes ---- */
 /* Nothing may push the page wider than the screen: wide things scroll inside their own box. */
 .wrap :where(section, div, details, header, nav, form) { min-width: 0; }
@@ -364,6 +376,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
         <span class="key"><i style="background:var(--t-retailer)"></i>Retailer</span>
         <span class="key"><i style="background:var(--t-econnex)"></i>Econnex</span>
         <span class="key"><i style="background:var(--t-cashback)"></i>Cashback site</span>
+        <span class="key"><i style="background:var(--t-bank)"></i>Bank</span>
         <span class="key"><i style="background:var(--t-other);opacity:.4"></i>Faded = not paid yet</span>
         <span class="key"><i class="line"></i>Running total</span>
       </div>
@@ -458,6 +471,14 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
   </section>
 
   <section class="sec">
+    <h2>Credit cards too</h2>
+    <div class="card prose">
+      <p>Banks pay new customers to take a card. A common deal is cashback each month you spend a set amount, for the first few months. Add the card with <em>What for: Credit card</em> and the app tracks each month's spend deadline, counts the cashback toward your bird, and reminds you when the bonus period ends so you can decide whether to keep it.</p>
+      <p>Only spend what you'd spend anyway, and pay the balance in full each month. Interest wipes out the cashback fast.</p>
+    </div>
+  </section>
+
+  <section class="sec">
     <h2>Words that trip people up</h2>
     <div class="card prose">
       <ul class="plain">
@@ -507,7 +528,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       </div>
       <div class="field">
         <label for="f-fuel">What for</label>
-        <select id="f-fuel"><option>Electricity</option><option>Gas</option><option>Electricity + Gas</option></select>
+        <select id="f-fuel"><option>Electricity</option><option>Gas</option><option>Electricity + Gas</option><option>Credit card</option></select>
       </div>
     </div>
     <div class="field">
@@ -531,17 +552,26 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     </div>
     <div class="grid2">
       <div class="field">
-        <label for="f-stay">Energy company: must stay (months)</label>
+        <label for="f-stay" id="f-stay-label">Energy company: must stay (months)</label>
         <input id="f-stay" type="number" min="0" max="36" step="1" value="3" inputmode="numeric">
-        <span class="hint">From their own T&amp;Cs. Usually 2–3.</span>
+        <span class="hint" id="f-stay-hint">From their own T&amp;Cs. Usually 2–3.</span>
       </div>
       <div class="field">
-        <label for="f-noreturn">Can't come back for (months)</label>
+        <label for="f-noreturn" id="f-noreturn-label">Can't come back for (months)</label>
         <input id="f-noreturn" type="number" min="0" max="60" step="1" value="12" inputmode="numeric">
-        <span class="hint">After you leave. Often 12.</span>
+        <span class="hint" id="f-noreturn-hint">After you leave. Often 12.</span>
       </div>
     </div>
-    <div class="field">
+    <div class="field" id="card-fields" hidden>
+      <label>The card's bonus</label>
+      <span class="hint">From the bank's offer terms. The app turns this into one cashback per month.</span>
+      <div class="grid3">
+        <div class="field"><label for="c-spend">Spend each month ($)</label><input id="c-spend" type="number" min="0" step="1" inputmode="numeric" placeholder="500"></div>
+        <div class="field"><label for="c-reward">Cashback each month ($)</label><input id="c-reward" type="number" min="0" step="1" inputmode="numeric" placeholder="70"></div>
+        <div class="field"><label for="c-fee">Annual fee ($)</label><input id="c-fee" type="number" min="0" step="1" inputmode="numeric" placeholder="72"></div>
+      </div>
+    </div>
+    <div class="field" id="rates-field">
       <label>Rates</label>
       <span class="hint">From the plan's fact sheet. Leave blank if you don't know yet.</span>
       <div class="grid4">
@@ -554,7 +584,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     </div>
     <div class="field">
       <label>Bonuses for this deal</label>
-      <span class="hint">Check all three for every flip: the energy company, Econnex and a cashback site. Leave the amount blank if there isn't one. "Stay days" is how long you must stay to keep it. "Expected by" is when the site says it will pay, often about 6 months later.</span>
+      <span class="hint" id="bonus-hint">Check all three for every flip: the energy company, Econnex and a cashback site. Leave the amount blank if there isn't one. "Stay days" is how long you must stay to keep it. "Expected by" is when the site says it will pay, often about 6 months later.</span>
       <div id="bonus-rows" style="display:grid;gap:8px"></div>
       <div><button type="button" class="small" id="add-bonus">+ Another bonus</button></div>
     </div>
@@ -627,10 +657,31 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
 
   // ---------- derived ----------
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + Number(n || 0));
+  // Credit cards: a bonus period of N months, each month paying cashback if you hit the spend.
+  const isCard = (f) => !!f && f.fuel === "Credit card";
+  function cardMonths(f) {
+    const start = parse(f.start), n = Math.max(0, Number(f.stayMonths) || 0), out = [];
+    for (let i = 0; i < n; i++) {
+      const from = addMonths(start, i), to = addDays(addMonths(start, i + 1), -1);
+      out.push({ n: i + 1, from, to, bonus: (f.bonuses || []).find(b => b.id === "m" + (i + 1)) });
+    }
+    return out;
+  }
+  // Build the monthly cashback entries, keeping any status already recorded.
+  function cardBonuses(f, old) {
+    const c = f.card || {}, reward = Number(c.reward) || 0, start = parse(f.start), prev = (old && old.bonuses) || [];
+    if (!reward || !start) return [];
+    return Array.from({ length: Math.max(0, Number(f.stayMonths) || 0) }, (_, i) => {
+      const was = prev.find(b => b.id === "m" + (i + 1)) || {};
+      return { id: "m" + (i + 1), type: "bank", source: `Month ${i + 1} cashback`, amount: reward, stayDays: 0,
+        expectedBy: toISO(addMonths(start, i + 2)), status: was.status || "pending", paidOn: was.paidOn || null };
+    });
+  }
+
   // Every stay rule on a deal: the energy company's, plus each bonus that has its own.
   function stayRules(f) {
     const start = parse(f.start);
-    const rules = [{ label: `${f.retailer} plan`, detail: `${f.stayMonths} month${f.stayMonths == 1 ? "" : "s"}`, date: addMonths(start, f.stayMonths), source: null }];
+    const rules = [{ label: `${f.retailer} ${isCard(f) ? "bonus period" : "plan"}`, detail: `${f.stayMonths} month${f.stayMonths == 1 ? "" : "s"}`, date: addMonths(start, f.stayMonths), source: null }];
     for (const b of (f.bonuses || [])) if (Number(b.stayDays) > 0)
       rules.push({ label: bonusLabel(b), detail: `${b.stayDays} days`, date: addDays(start, b.stayDays), source: bonusType(b) === "retailer" ? "sign up bonus" : bonusType(b) === "econnex" ? "Econnex" : bonusLabel(b) });
     return rules.sort((a, b) => a.date - b.date);
@@ -717,6 +768,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
   }
   function bonusLabel(b) {
     const t = bonusType(b);
+    if (t === "bank") return b.source || "Bank cashback";
     if (t === "retailer") return "Retailer bonus";
     if (t === "econnex") return "Econnex";
     if (t === "cashback") return (b.source && !/^cash ?back( site)?$/i.test(b.source) ? b.source : "Cashback site") + (b.viaEconnex ? " via Econnex" : "");
@@ -876,7 +928,8 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       warn += `<div class="conflict"><div><strong>You can only be with one company for ${esc(hasElec(f.fuel) ? "electricity" : "gas")}.</strong> These are all marked as current: ${group.map(g => esc(g.retailer)).join(" and ")}. Move the ones you haven't switched to into "considering".</div>
         <div class="actions">${group.map(g => `<button class="small" data-act="to-consider" data-id="${esc(g.id)}">${esc(g.retailer)} is just an idea</button>`).join("")}</div></div>`;
     }
-    el.innerHTML = warn + active.map(f => {
+    el.innerHTML = warn + active.slice().sort((a, b) => isCard(a) - isCard(b)).map(f => {
+      if (isCard(f)) return cardFace(f);
       const start = parse(f.start), free = freeDate(f);
       const total = Math.max(1, daysBetween(start, free));
       const gone = Math.min(total, Math.max(0, daysBetween(start, t)));
@@ -914,10 +967,41 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     }).join("");
   }
 
+  function cardFace(f) {
+    const t = today(), ms = cardMonths(f), c = f.card || {};
+    const cur = ms.find(m => m.from <= t && t <= m.to);
+    const before = ms.length && t < ms[0].from, over = ms.length && t > ms[ms.length - 1].to;
+    const total = ms.length * (Number(c.reward) || 0), paidN = ms.filter(m => m.bonus && m.bonus.status === "paid").length;
+    const fee = Number(c.annualFee) || 0;
+    const pill = cur ? `<span class="pill wait">Month ${cur.n} of ${ms.length}</span>` : over ? `<span class="pill ok">Bonus period done</span>` : `<span class="pill dim">Not started</span>`;
+    let goal;
+    if (cur) {
+      const st = cur.bonus ? cur.bonus.status : "pending";
+      goal = st === "pending"
+        ? `<div class="cardgoal">Spend <strong>${money(c.spend)}</strong> by ${esc(fmt(cur.to))} (${esc(rel(cur.to))}) to earn <strong>${money(c.reward)}</strong>.</div>`
+        : `<div class="cardgoal">Month ${cur.n} spend done. Next month starts ${esc(fmt(addDays(cur.to, 1)))}.</div>`;
+    } else if (over) goal = `<div class="cardgoal">Bonus period's over. Keep it or cancel it?${fee ? ` It costs <strong>${money(fee)}</strong> a year.` : ""}</div>`;
+    else goal = `<div class="cardgoal">The first spend month starts ${esc(fmt(ms.length ? ms[0].from : parse(f.start)))}.</div>`;
+    const chips = ms.map(m => {
+      const st = m.bonus ? m.bonus.status : "pending";
+      const cls = st === "paid" ? "paid" : st === "tracked" ? "done" : (cur && m.n === cur.n) ? "now" : m.to < t ? "missed" : "";
+      return `<span class="mchip ${cls}" title="Month ${m.n}: ${esc(fmt(m.from))} to ${esc(fmt(m.to))}">${m.n}<small>${esc(m.to.toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}</small></span>`;
+    }).join("");
+    const doneBtn = cur && (!cur.bonus || cur.bonus.status === "pending") ? `<button class="primary" data-act="card-done" data-id="${esc(f.id)}" data-m="${cur.n}">I've spent ${money(c.spend)} this month</button>` : "";
+    return `<div class="deal">
+      <div class="row1"><div style="min-width:0"><div class="who">${esc(f.retailer)}</div>
+        <div class="meta">Credit card · since ${esc(fmt(parse(f.start)))}</div></div>${pill}</div>
+      ${goal}
+      <div class="months" aria-label="Spend months">${chips}</div>
+      <div class="summary">Up to <strong>${money(total)}</strong> back · ${paidN} of ${ms.length} paid${fee ? ` · fee ${money(fee)} a year` : ""}. Pay the balance in full each month so interest doesn't eat the cashback.</div>
+      <div class="actions">${doneBtn}<button data-act="edit" data-id="${esc(f.id)}">Edit card</button></div>
+    </div>`;
+  }
+
   function renderIdeas(ideas, live) {
     const el = $("#ideas");
     const t = today();
-    const current = live.filter(isCurrent);
+    const current = live.filter(f => isCurrent(f) && !isCard(f));
     if (!ideas.length) {
       el.innerHTML = `<div class="list"><div class="empty-line">Found a deal? Add it here to see what it would really cost${current.length ? ` next to ${esc(current[0].retailer)}` : ""}, before you switch.</div></div>`;
       return;
@@ -1049,7 +1133,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     ms.forEach((m, i) => {
       const x = cx(i) - bw / 2;
       const parts = [];
-      for (const t of ["retailer", "econnex", "cashback", "other"]) for (const paid of [true, false]) {
+      for (const t of ["retailer", "econnex", "cashback", "bank", "other"]) for (const paid of [true, false]) {
         const v = m.items.filter(e => e.type === t && (e.kind === "recv") === paid).reduce((s, e) => s + e.amount, 0);
         if (v > 0) parts.push({ v, fill: `var(--t-${t})`, faded: !paid });
       }
@@ -1228,13 +1312,22 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
 
   function nextStep(live, ideas) {
     const t = today();
-    const current = live.filter(isCurrent);
+    const current = live.filter(f => isCurrent(f) && !isCard(f));
     if (!live.length && !ideas.length) return { txt: `Add the energy company you're with now and the bonuses you're chasing.`, act: `<button class="ghost" data-act="add">Add my current deal</button>` };
     // Overdue money first.
     for (const f of live) for (const b of (f.bonuses || [])) {
       if (b.status === "paid" || !Number(b.amount)) continue;
       const due = expectedDate(f, b).date;
       if (daysBetween(due, t) > 14) return { txt: `<strong>${money(b.amount)}</strong> from ${esc(bonusLabel(b))} for ${esc(f.retailer)} was due ${esc(rel(due))}. Go squawk at them, then tap Paid.`, act: `<a href="#details">Go to bonuses</a>` };
+    }
+    // Credit card spend deadline coming up.
+    for (const f of live.filter(f => isCurrent(f) && isCard(f))) {
+      const cur = cardMonths(f).find(m => m.from <= t && t <= m.to), c = f.card || {};
+      if (cur && (!cur.bonus || cur.bonus.status === "pending") && daysBetween(t, cur.to) <= 10)
+        return { txt: `Feed the card: spend <strong>${money(c.spend)}</strong> on ${esc(f.retailer)} by ${esc(fmt(cur.to))} (${esc(rel(cur.to))}) for <strong>${money(c.reward)}</strong> back.`, act: "" };
+      const ms = cardMonths(f), last = ms[ms.length - 1];
+      if (last && t > last.to && daysBetween(last.to, t) <= 30)
+        return { txt: `${esc(f.retailer)}'s bonus period is over. Keep it or cancel it before the next fee.`, act: `<button class="ghost" data-act="edit" data-id="${esc(f.id)}">Edit card</button>` };
     }
     if (!current.length) return { txt: `Your last deal has ended. Who are you with now?`, act: `<button class="ghost" data-act="add">Add current deal</button>` };
     const f = current[0], free = freeDate(f), left = daysBetween(t, free);
@@ -1254,7 +1347,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     const ev = bonusEvents(all);
     const recv = ev.filter(e => e.kind === "recv").reduce((s, e) => s + e.amount, 0);
     const ri = rankFor(recv), r = RANKS[ri], nx = RANKS[ri + 1];
-    const current = live.filter(isCurrent);
+    const current = live.filter(f => isCurrent(f) && !isCard(f));
     let mood = "awake", heroN = "", heroU = "";
     if (current.length) {
       const f = current[0], free = freeDate(f), left = daysBetween(today(), free);
@@ -1439,7 +1532,10 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     const r = d.rates || {};
     $("#r-supply").value = r.supply ?? ""; $("#r-peak").value = r.peak ?? ""; $("#r-off").value = r.off ?? ""; $("#r-fit").value = r.fit ?? "";
     $("#bonus-rows").innerHTML = "";
-    fillBonusSlots(d.bonuses || []);
+    fillBonusSlots((d.bonuses || []).filter(b => bonusType(b) !== "bank"));
+    const c = d.card || {};
+    $("#c-spend").value = c.spend ?? ""; $("#c-reward").value = c.reward ?? ""; $("#c-fee").value = c.annualFee ?? "";
+    fuelChanged(!deal);
     const del = $("#del-btn"); del.hidden = !deal; del.textContent = "Delete"; del.classList.remove("confirm-del");
     $("#save-btn").textContent = from ? "Save new deal" : "Save";
     kindChanged();
@@ -1457,6 +1553,23 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     updateWarn();
   }
   $("#f-kind").addEventListener("change", kindChanged);
+  function fuelChanged(isNew) {
+    const card = $("#f-fuel").value === "Credit card";
+    $("#card-fields").hidden = !card;
+    $("#rates-field").hidden = card;
+    document.querySelector('label[for="f-retailer"]').textContent = card ? "Bank and card" : "Energy company";
+    $("#f-retailer").placeholder = card ? "e.g. CommBank Low Rate" : "e.g. GloBird";
+    $("#f-stay-label").textContent = card ? "Bonus period (months)" : "Energy company: must stay (months)";
+    $("#f-stay-hint").textContent = card ? "How many months the monthly cashback runs." : "From their own T&Cs. Usually 2–3.";
+    $("#f-noreturn-label").textContent = card ? "Can't get the bonus again for (months)" : "Can't come back for (months)";
+    $("#f-noreturn-hint").textContent = card ? "After you close the card. Often 18–24." : "After you leave. Often 12.";
+    $("#bonus-hint").textContent = card ? "The bank's monthly cashback is set up above. Add a cashback site here if you applied through one." : "Check all three for every flip: the energy company, Econnex and a cashback site. Leave the amount blank if there isn't one. \"Stay days\" is how long you must stay to keep it. \"Expected by\" is when the site says it will pay, often about 6 months later.";
+    document.querySelectorAll('#bonus-rows .bonus-row[data-type="retailer"], #bonus-rows .bonus-row[data-type="econnex"]').forEach(r => r.hidden = card);
+    if (card && isNew === true) { $("#f-stay").value = 6; $("#f-noreturn").value = 24; }
+    if (!card && isNew === true) { $("#f-stay").value = 3; $("#f-noreturn").value = 12; }
+    $("#f-start-hint").textContent = card ? "The day the card was opened." : ($("#f-kind").value === "considering" ? "Your best guess. Used to work out the stay dates." : "The day you were connected.");
+  }
+  $("#f-fuel").addEventListener("change", () => fuelChanged(!editing));
   $("#f-fuel").addEventListener("change", updateWarn);
 
   function updateWarn() {
@@ -1498,6 +1611,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
   }
   form.addEventListener("input", updateEstimate);
 
+  const r_hidden = (b) => $("#f-fuel").value === "Credit card" && (b.type === "retailer" || b.type === "econnex");
   function readForm() {
     const retailer = $("#f-retailer").value.trim();
     const start = $("#f-start").value;
@@ -1516,7 +1630,10 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       expectedBy: r.querySelector(".exp-date").value || null,
       status: r.querySelector(".st").value,
       paidOn: r.querySelector(".st").value === "paid" ? (r.dataset.paidOn || (r.dataset.wasPaid ? null : toISO(today()))) : null,
-    })).filter(b => b.amount > 0 || (b.type === "other" && b.source));
+    })).filter(b => !r_hidden(b) && (b.amount > 0 || (b.type === "other" && b.source)));
+    const card = $("#f-fuel").value === "Credit card";
+    const cardInfo = card ? { spend: numOrNull("#c-spend"), reward: numOrNull("#c-reward"), annualFee: numOrNull("#c-fee") } : null;
+    if (card) bonuses.push(...cardBonuses({ start, stayMonths: Math.max(0, Number($("#f-stay").value || 0)), card: cardInfo }, old));
     return {
       id: editing || uid(),
       retailer, start,
@@ -1527,7 +1644,8 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       noReturnMonths: Math.max(0, Number($("#f-noreturn").value || 0)),
       bonuses,
       notes: $("#f-notes").value.trim(),
-      rates: formRates(),
+      rates: card ? null : formRates(),
+      card: cardInfo,
       createdAt: old.createdAt || new Date().toISOString(),
     };
   }
@@ -1572,6 +1690,12 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     const deal = id && data().find(f => f.id === id);
     if (act === "add") openForm();
     else if (act === "consider") openForm({ kind: "considering" });
+    else if (act === "card-done" && deal) {
+      const id = "m" + t.dataset.m;
+      t.disabled = true;
+      try { await persist({ ...deal, bonuses: deal.bonuses.map(b => b.id === id && b.status === "pending" ? { ...b, status: "tracked" } : b) }); celebrate("Fed the card!", `Month ${esc(t.dataset.m)} spend done. Tap Paid when the cashback lands.`); }
+      catch { t.disabled = false; }
+    }
     else if (act === "switch" && deal) openForm({ deal, switching: true });
     else if (act === "to-consider" && deal) { t.disabled = true; try { await persist({ ...deal, considering: true, end: null }); } catch { t.disabled = false; } }
     else if (act === "example") { example = sampleData(); render(); window.scrollTo({ top: 0 }); }
@@ -1645,6 +1769,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       fuel: String(f.fuel || "Electricity"), stayMonths: Number(f.stayMonths ?? 3), noReturnMonths: Number(f.noReturnMonths ?? 12),
       bonuses: Array.isArray(f.bonuses) ? f.bonuses.map(b => ({ id: String(b.id || uid()), source: String(b.source || ""), amount: Number(b.amount || 0), stayDays: Number(b.stayDays || 0), expectedBy: b.expectedBy ? String(b.expectedBy) : null, paidOn: b.paidOn ? String(b.paidOn) : null, type: bonusType(b), viaEconnex: !!b.viaEconnex, status: ["pending","tracked","paid"].includes(b.status) ? b.status : "pending" })) : [],
       notes: String(f.notes || ""), considering: !!f.considering,
+      card: f.card && typeof f.card === "object" ? { spend: f.card.spend ?? null, reward: f.card.reward ?? null, annualFee: f.card.annualFee ?? null } : null,
       rates: f.rates && typeof f.rates === "object" ? { supply: f.rates.supply ?? null, peak: f.rates.peak ?? null, off: f.rates.off ?? null, fit: f.rates.fit ?? null } : null,
       createdAt: f.createdAt || new Date().toISOString(),
     }));
