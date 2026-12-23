@@ -6,6 +6,7 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Flip My Bird</title>
+<meta name="claude:search" content="A tracker for switching energy retailers and credit cards to collect sign-up bonuses. It counts down to the day you can switch without losing a bonus, charts bonuses received and still to come, and compares new deals on cost. A cartoon bird changes from an egg to a phoenix as savings grow.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -241,6 +242,7 @@ textarea.backup { font: 12px var(--mono); min-height: 120px; }
 .cardgoal { font-size: 17px; line-height: 1.4; }
 .cardgoal strong { font-family: var(--display); font-size: 22px; }
 .months { display: flex; gap: 6px; flex-wrap: wrap; }
+.mchip { font-family: inherit; border: 0; cursor: pointer; min-height: 44px; }
 .mchip { display: grid; place-items: center; min-width: 44px; padding: 6px 8px; border-radius: 12px; background: var(--bg); color: var(--muted); font: 700 14px/1.1 var(--body); }
 .mchip small { font-weight: 500; font-size: 11px; }
 .mchip.paid { background: var(--t-bank); color: #fff; }
@@ -985,7 +987,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     const chips = ms.map(m => {
       const st = m.bonus ? m.bonus.status : "pending";
       const cls = st === "paid" ? "paid" : st === "tracked" ? "done" : (cur && m.n === cur.n) ? "now" : m.to < t ? "missed" : "";
-      return `<span class="mchip ${cls}" title="Month ${m.n}: ${esc(fmt(m.from))} to ${esc(fmt(m.to))}">${m.n}<small>${esc(m.to.toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}</small></span>`;
+      return `<button type="button" class="mchip ${cls}" data-act="card-month" data-id="${esc(f.id)}" data-m="${m.n}" aria-label="Month ${m.n}, ${esc(fmt(m.from))} to ${esc(fmt(m.to))}: ${st === "paid" ? "paid" : st === "tracked" ? "spend done" : "not done"}. Tap to change." title="Month ${m.n}: ${esc(fmt(m.from))} to ${esc(fmt(m.to))}. Tap to change">${m.n}<small>${esc(m.to.toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}</small></button>`;
     }).join("");
     const doneBtn = cur && (!cur.bonus || cur.bonus.status === "pending") ? `<button class="primary" data-act="card-done" data-id="${esc(f.id)}" data-m="${cur.n}">I've spent ${money(c.spend)} this month</button>` : "";
     return `<div class="deal">
@@ -993,6 +995,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
         <div class="meta">Credit card · since ${esc(fmt(parse(f.start)))}</div></div>${pill}</div>
       ${goal}
       <div class="months" aria-label="Spend months">${chips}</div>
+      <div class="note" style="font-size:13px">Tap a month to mark its spend done, then paid. Tap again to undo.</div>
       <div class="summary">Up to <strong>${money(total)}</strong> back · ${paidN} of ${ms.length} paid${fee ? ` · fee ${money(fee)} a year` : ""}. Pay the balance in full each month so interest doesn't eat the cashback.</div>
       <div class="actions">${doneBtn}<button data-act="edit" data-id="${esc(f.id)}">Edit card</button></div>
     </div>`;
@@ -1416,7 +1419,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     }
     $("#paid").textContent = money(paid);
     $("#pending").textContent = money(pending);
-    const label = { pending: "Not tracked yet", tracked: "Tracked, waiting to pay" };
+    const label = { pending: "Not tracked yet", claimed: "Claim lodged, waiting on it", tracked: "Tracked, waiting to pay" };
     $("#pending-list").innerHTML = rows.length ? rows.map(({ f, b }) => `
       <div class="item">
         <div class="main"><div class="t"><span class="chip" style="padding:0;background:none"><i style="background:var(--t-${bonusType(b)})"></i>${esc(bonusLabel(b))}</span></div>
@@ -1481,7 +1484,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       ${t === "cashback" || t === "other" ? `<input class="src" list="sources" placeholder="${t === "cashback" ? "Which site (ShopBack…)" : "Where from"}" aria-label="Bonus from" value="${esc(srcVal)}">` : `<span class="src" hidden></span>`}
       <input class="amt-in" type="number" min="0" step="1" inputmode="decimal" placeholder="$ none" aria-label="${esc(fixed ? fixed.name : "Bonus")} amount in dollars" value="${esc(b.amount || "")}">
       <select class="st" aria-label="Status">
-        <option value="pending">Not tracked yet</option><option value="tracked">Tracked</option><option value="paid">Paid</option>
+        <option value="pending">Not tracked yet</option><option value="claimed">Claim lodged</option><option value="tracked">Tracked</option><option value="paid">Paid</option>
       </select>
       <label class="days-in">Stay <input type="number" min="0" max="730" step="1" inputmode="numeric" placeholder="–" aria-label="Days you must stay for this bonus" value="${esc(b.stayDays || "")}"> days</label>
       <label class="exp-in">Expected by <input type="date" class="exp-date" aria-label="Date this bonus is expected to be paid" value="${esc(b.expectedBy || "")}"></label>
@@ -1548,8 +1551,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
   function kindChanged() {
     const k = $("#f-kind").value;
     $("#f-end-field").hidden = k !== "past";
-    $("#f-start-label").textContent = k === "considering" ? "Would start on" : "Started on";
-    $("#f-start-hint").textContent = k === "considering" ? "Your best guess. Used to work out the stay dates." : "The day you were connected.";
+    startLabels();
     updateWarn();
   }
   $("#f-kind").addEventListener("change", kindChanged);
@@ -1567,7 +1569,12 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     document.querySelectorAll('#bonus-rows .bonus-row[data-type="retailer"], #bonus-rows .bonus-row[data-type="econnex"]').forEach(r => r.hidden = card);
     if (card && isNew === true) { $("#f-stay").value = 6; $("#f-noreturn").value = 24; }
     if (!card && isNew === true) { $("#f-stay").value = 3; $("#f-noreturn").value = 12; }
-    $("#f-start-hint").textContent = card ? "The day the card was opened." : ($("#f-kind").value === "considering" ? "Your best guess. Used to work out the stay dates." : "The day you were connected.");
+    startLabels();
+  }
+  function startLabels() {
+    const card = $("#f-fuel").value === "Credit card", k = $("#f-kind").value;
+    $("#f-start-label").textContent = card ? "First spend month starts" : k === "considering" ? "Would start on" : "Started on";
+    $("#f-start-hint").textContent = card ? "Check the offer in your bank's app. Each spend month runs from this day." : k === "considering" ? "Your best guess. Used to work out the stay dates." : "The day you were connected.";
   }
   $("#f-fuel").addEventListener("change", () => fuelChanged(!editing));
   $("#f-fuel").addEventListener("change", updateWarn);
@@ -1690,6 +1697,16 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
     const deal = id && data().find(f => f.id === id);
     if (act === "add") openForm();
     else if (act === "consider") openForm({ kind: "considering" });
+    else if (act === "card-month" && deal) {
+      const id = "m" + t.dataset.m, next = { pending: "tracked", claimed: "tracked", tracked: "paid", paid: "pending" };
+      const cur = (deal.bonuses || []).find(b => b.id === id); if (!cur) return;
+      const st = next[cur.status] || "tracked";
+      t.disabled = true;
+      try {
+        await persist({ ...deal, bonuses: deal.bonuses.map(b => b.id === id ? { ...b, status: st, paidOn: st === "paid" ? toISO(today()) : null } : b) });
+        if (st === "paid") celebrate("Ka-ching!", `${money(cur.amount)} in from ${esc(deal.retailer)}. Another shiny thing for the nest.`);
+      } catch { t.disabled = false; }
+    }
     else if (act === "card-done" && deal) {
       const id = "m" + t.dataset.m;
       t.disabled = true;
@@ -1767,7 +1784,7 @@ dialog { overflow-y: auto; overscroll-behavior: contain; }
       id: String(f.id || uid()).replace(/[^A-Za-z0-9_\-.~:@+]/g, "").slice(0, 60) || uid(),
       retailer: String(f.retailer), start: String(f.start), end: f.end ? String(f.end) : null,
       fuel: String(f.fuel || "Electricity"), stayMonths: Number(f.stayMonths ?? 3), noReturnMonths: Number(f.noReturnMonths ?? 12),
-      bonuses: Array.isArray(f.bonuses) ? f.bonuses.map(b => ({ id: String(b.id || uid()), source: String(b.source || ""), amount: Number(b.amount || 0), stayDays: Number(b.stayDays || 0), expectedBy: b.expectedBy ? String(b.expectedBy) : null, paidOn: b.paidOn ? String(b.paidOn) : null, type: bonusType(b), viaEconnex: !!b.viaEconnex, status: ["pending","tracked","paid"].includes(b.status) ? b.status : "pending" })) : [],
+      bonuses: Array.isArray(f.bonuses) ? f.bonuses.map(b => ({ id: String(b.id || uid()), source: String(b.source || ""), amount: Number(b.amount || 0), stayDays: Number(b.stayDays || 0), expectedBy: b.expectedBy ? String(b.expectedBy) : null, paidOn: b.paidOn ? String(b.paidOn) : null, type: bonusType(b), viaEconnex: !!b.viaEconnex, status: ["pending","claimed","tracked","paid"].includes(b.status) ? b.status : "pending" })) : [],
       notes: String(f.notes || ""), considering: !!f.considering,
       card: f.card && typeof f.card === "object" ? { spend: f.card.spend ?? null, reward: f.card.reward ?? null, annualFee: f.card.annualFee ?? null } : null,
       rates: f.rates && typeof f.rates === "object" ? { supply: f.rates.supply ?? null, peak: f.rates.peak ?? null, off: f.rates.off ?? null, fit: f.rates.fit ?? null } : null,
